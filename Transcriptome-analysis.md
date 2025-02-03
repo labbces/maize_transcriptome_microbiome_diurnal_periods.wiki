@@ -7,10 +7,4 @@
 * Differential co-expression
 * Co-expression modules
 
-# Microbiome analysis
-
-
-
-# Integration of microbiome and transcriptome
-
 
