@@ -62,4 +62,15 @@ Running the classifier:
 qiime feature-classifier classify-sklearn --i-reads rep_set.qza --i-classifier /media/rsantos/4TB_drive/Projects/UGA_RACS/16S/GTDB/gtdb-214-both-classifier.qza --o-classification gtdb-214_rep_set_taxonomy.qza
 ```
 
+### Metagenome predictions from OTUs
+
+I (RACS) used `PICRUSt2 v2.4.1` to predict metagenomes from the OTU representative sequences.
+
+Non-stratified:
+
+```bash
+picrust2_pipeline.py -i ../otu_matrices/2f_otu_table.sample_filtered.no_mitochondria_chloroplast.biom -s rep_set_conekt.fna -o picrust2_out_pipeline_not_strat -p 12 --in_traits EC,KO,PFAM
+```
+
+
 ## Integration of microbiome and transcriptome
