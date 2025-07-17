@@ -69,8 +69,6 @@ Reference genomes used to quantify transcript expression (representative transcr
 |----------|-----------|
 |[Zmays_Zm_B73_REFERENCE_NAM_5_0_55](https://phytozome-next.jgi.doe.gov/info/Zmays_Zm_B73_REFERENCE_NAM_5_0_55)|Zma2|
 
-Prof. Wallace suggested using Zma2 (NAM_5)
-
 #### Salmon Index
 
 ```bash
