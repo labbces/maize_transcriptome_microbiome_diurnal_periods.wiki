@@ -1,4 +1,4 @@
-# Welcome to the maize_transcriptome_microbiome_networks wiki!
+# Maize Transcriptome - Microbiome - Diurnal Periods
 
 ## Maize genome - annotation of transcriptional regulators
 
@@ -363,5 +363,3 @@ qiime diversity alpha-group-significance --i-alpha-diversity diversity-core-metr
 ```bash
 qiime diversity beta-group-significance --i-distance-matrix diversity-core-metrics-phylogenetic/weighted_unifrac_distance_matrix.qza --m-metadata-file sample-metadata.tsv --m-metadata-column day_period --o-visualization diversity-core-metrics-phylogenetic/weighted_unifrac_day-period_group_significance.qvz --p-pairwise
 ```
-
-## Integration of microbiome and transcriptome
