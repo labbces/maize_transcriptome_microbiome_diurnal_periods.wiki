@@ -72,5 +72,88 @@ Non-stratified:
 picrust2_pipeline.py -i ../otu_matrices/2f_otu_table.sample_filtered.no_mitochondria_chloroplast.biom -s rep_set_conekt.fna -o picrust2_out_pipeline_not_strat -p 12 --in_traits EC,KO,PFAM
 ```
 
+### Inferring a phylogenetic tree with OTU representative sequences
+
+Before running the weighted Unifrac, it is necessary to reconstruct a phylogenetic tree with the 16S sequences in our dataset. This [qiime2 tutorial](https://docs.qiime2.org/2023.9/tutorials/phylogeny/) provides a guidance to do so.
+
+I (RACS) selected only the subset of representative sequences used in the microbiome and cross-correlation analyses using EMBOSS seqret. Next, I imported the FASTA into qiime2 (`qiime2-2023.7`), generating a QIIME2 artifact:
+
+```bash
+# Activating the environment
+conda activate qiime2-2023.7
+# Creating the artifact
+qiime tools import --input-path filtered_otus.fasta --output-path filtered_otus.fasta.qza --type 'FeatureData[Sequence]' --input-format DNAFASTAFormat
+```
+
+Aligned the 16S sequences with MAFFT and masked:
+
+```bash
+qiime alignment mafft --i-sequences filtered_otus.fasta.qza --o-alignment aligned_filtered_otus.qza
+qiime alignment mask --i-alignment aligned_filtered_otus.qza --o-masked-alignment masked-aligned_filtered_otus.qza
+```
+
+Generating a phylogenetic tree with IQ-TREE (let it find the best model):
+
+```bash
+qiime phylogeny iqtree --i-alignment masked-aligned_filtered_otus.qza --o-tree iqt-tree.qza --verbose --p-n-cores 16
+```
+
+A tree was easily exported using:
+
+```bash
+qiime tools export --input-path iqt-tree.qza --output-path exported-tree
+```
+
+The result can be used in qiime2 to compute Weighted Unifrac and can be visualized using tools such as iTol.
+
+Rooting the tree:
+
+```bash
+qiime phylogeny midpoint-root --i-tree iqt-tree.qza --o-rooted-tree iqt-tree-rooted.qza
+```
+
+### Running Weighted Unifrac
+
+The [moving pictures tutorial](https://amplicon-docs.readthedocs.io/en/latest/tutorials/moving-pictures.html) has codes on how to run the diversity analyses.
+
+Creating the qiime2 artifact:
+
+```bash
+# Convert txt to biom
+biom convert -i otu_table_merged_counts_filtered.tsv -o feature_table_filtered.biom --table-type "OTU table" --to-hdf5
+# Actual import
+qiime tools import --input-path feature_table_filtered.biom --type 'FeatureTable[Frequency]' --input-format BIOMV210Format --output-path feature-table.qza
+```
+
+## Visualize tables to decide minimum number of reads per sample:
+
+ * [feature-table.qza](uploads/4fc77a5c75821cfa89c13d08e2d4f225/feature-table.qza)
+ * [sample-metadata.tsv](uploads/e07100a37e092f290da40f15ffb29072/sample-metadata.tsv)
+
+
+```bash
+qiime feature-table summarize --i-table feature-table.qza --m-sample-metadata-file sample-metadata.tsv --o-visualization feature-table.qzv
+```
+
+```bash
+qiime diversity core-metrics-phylogenetic --i-phylogeny ../PhylogeneticTree/iqt-tree-rooted.qza --i-table feature-table.qza --p-sampling-depth 1000 --m-metadata-file sample-metadata.tsv --output-dir diversity-core-metrics-phylogenetic
+```
+
+### Computing Alpha Group Significance
+
+```bash
+# Shannon
+qiime diversity alpha-group-significance --i-alpha-diversity diversity-core-metrics-phylogenetic/shannon_vector.qza --m-metadata-file sample-metadata.tsv --o-visualization shannon-group-significance_2.qzv
+# Evenness
+qiime diversity alpha-group-significance --i-alpha-diversity diversity-core-metrics-phylogenetic/evenness_vector.qza --m-metadata-file sample-metadata.tsv --o-visualization evenness-group-significance_2.qzv
+# Faith's PD
+qiime diversity alpha-group-significance --i-alpha-diversity diversity-core-metrics-phylogenetic/faith_pd_vector.qza --m-metadata-file sample-metadata.tsv --o-visualization faith-pd-group-significance_2.qzv
+```
+
+### Running PERMANOVA
+
+```bash
+qiime diversity beta-group-significance --i-distance-matrix diversity-core-metrics-phylogenetic/weighted_unifrac_distance_matrix.qza --m-metadata-file sample-metadata.tsv --m-metadata-column day_period --o-visualization diversity-core-metrics-phylogenetic/weighted_unifrac_day-period_group_significance.qvz --p-pairwise
+```
 
 ## Integration of microbiome and transcriptome
