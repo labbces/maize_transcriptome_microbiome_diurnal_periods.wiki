@@ -114,9 +114,7 @@ qiime phylogeny midpoint-root --i-tree iqt-tree.qza --o-rooted-tree iqt-tree-roo
 
 ### Running Weighted Unifrac
 
-The [moving pictures tutorial](https://amplicon-docs.readthedocs.io/en/latest/tutorials/moving-pictures.html) has codes on how to run the diversity analyses.
-
-Creating the qiime2 artifact:
+The [moving pictures tutorial](https://amplicon-docs.readthedocs.io/en/latest/tutorials/moving-pictures.html) has codes on how to run the diversity analyses. Creating the qiime2 artifact:
 
 ```bash
 # Convert txt to biom
@@ -124,12 +122,6 @@ biom convert -i otu_table_merged_counts_filtered.tsv -o feature_table_filtered.b
 # Actual import
 qiime tools import --input-path feature_table_filtered.biom --type 'FeatureTable[Frequency]' --input-format BIOMV210Format --output-path feature-table.qza
 ```
-
-## Visualize tables to decide minimum number of reads per sample:
-
- * [feature-table.qza](uploads/4fc77a5c75821cfa89c13d08e2d4f225/feature-table.qza)
- * [sample-metadata.tsv](uploads/e07100a37e092f290da40f15ffb29072/sample-metadata.tsv)
-
 
 ```bash
 qiime feature-table summarize --i-table feature-table.qza --m-sample-metadata-file sample-metadata.tsv --o-visualization feature-table.qzv
